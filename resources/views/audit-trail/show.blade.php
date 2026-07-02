@@ -11,22 +11,46 @@
             </div>
             <div class="card-body">
                 <table class="table table-sm table-borderless mb-4">
-                    <tr><td class="text-muted" style="width:30%;font-size:.83rem;">Waktu</td>
-                        <td style="font-size:.83rem;">{{ $activity->created_at->format('d F Y, H:i:s') }}</td></tr>
-                    <tr><td class="text-muted" style="font-size:.83rem;">User</td>
-                        <td style="font-size:.83rem;">{{ $activity->causer->name ?? 'System' }}</td></tr>
-                    <tr><td class="text-muted" style="font-size:.83rem;">Modul</td>
-                        <td><span class="badge bg-light text-dark border">{{ ucfirst(str_replace('_', ' ', $activity->log_name)) }}</span></td></tr>
-                    <tr><td class="text-muted" style="font-size:.83rem;">Event</td>
+                    <tr>
+                        <td class="text-muted" style="width:30%;font-size:.83rem;">Waktu</td>
+                        <td style="font-size:.83rem;">{{ $activity->created_at->format('d F Y, H:i:s') }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted" style="font-size:.83rem;">User</td>
+                        <td style="font-size:.83rem;">{{ $activity->causer->name ?? 'System' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted" style="font-size:.83rem;">Modul</td>
                         <td>
-                            @php $c = ['created'=>'success','updated'=>'warning','deleted'=>'danger'][$activity->event]??'secondary'; @endphp
-                            <span class="badge bg-{{ $c }}-subtle text-{{ $c }}">{{ ucfirst($activity->event ?? '-') }}</span>
-                        </td></tr>
-                    <tr><td class="text-muted" style="font-size:.83rem;">Deskripsi</td>
-                        <td style="font-size:.83rem;">{{ $activity->description }}</td></tr>
+                            <span class="badge bg-light text-dark border">
+                                {{ ucfirst(str_replace('_', ' ', $activity->log_name)) }}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted" style="font-size:.83rem;">Event</td>
+                        <td>
+                            @php
+                                $c = ['created' => 'success', 'updated' => 'warning', 'deleted' => 'danger'][$activity->event] ?? 'secondary';
+                            @endphp
+                            <span class="badge bg-{{ $c }}-subtle text-{{ $c }}">
+                                {{ ucfirst($activity->event ?? '-') }}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted" style="font-size:.83rem;">Deskripsi</td>
+                        <td style="font-size:.83rem;">{{ $activity->description }}</td>
+                    </tr>
                 </table>
 
-                @if($activity->changes()->isNotEmpty())
+                {{-- ✅ Gunakan properties bukan changes() --}}
+                @php
+                    $old = collect($activity->properties->get('old', []));
+                    $new = collect($activity->properties->get('attributes', []));
+                @endphp
+
+                @if($new->isNotEmpty())
                 <h6 class="fw-600 mb-3" style="font-weight:600;font-size:.9rem;">Perubahan Data</h6>
                 <div class="table-responsive">
                     <table class="table table-sm table-bordered">
@@ -38,15 +62,44 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @php
-                                $old = $activity->changes()->get('old', collect());
-                                $new = $activity->changes()->get('attributes', collect());
-                            @endphp
                             @foreach($new as $field => $value)
                             <tr>
-                                <td style="font-size:.8rem;font-weight:500;">{{ ucfirst(str_replace('_', ' ', $field)) }}</td>
-                                <td style="font-size:.8rem;" class="text-danger">{{ $old[$field] ?? '-' }}</td>
-                                <td style="font-size:.8rem;" class="text-success">{{ $value }}</td>
+                                <td style="font-size:.8rem;font-weight:500;">
+                                    {{ ucfirst(str_replace('_', ' ', $field)) }}
+                                </td>
+                                <td style="font-size:.8rem;" class="text-danger">
+                                    {{ $old[$field] ?? '-' }}
+                                </td>
+                                <td style="font-size:.8rem;" class="text-success">
+                                    {{ $value ?? '-' }}
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                @endif
+
+                {{-- Tampilkan properties mentah jika event bukan updated (created/deleted) --}}
+                @if($new->isEmpty() && $activity->properties->isNotEmpty())
+                <h6 class="fw-600 mb-3" style="font-weight:600;font-size:.9rem;">Data</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th style="font-size:.78rem;">Field</th>
+                                <th style="font-size:.78rem;">Nilai</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($activity->properties as $key => $value)
+                            <tr>
+                                <td style="font-size:.8rem;font-weight:500;">
+                                    {{ ucfirst(str_replace('_', ' ', $key)) }}
+                                </td>
+                                <td style="font-size:.8rem;">
+                                    {{ is_array($value) ? json_encode($value) : ($value ?? '-') }}
+                                </td>
                             </tr>
                             @endforeach
                         </tbody>
