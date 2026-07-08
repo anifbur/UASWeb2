@@ -32,7 +32,7 @@
     </div>
     <div class="col-md-6">
         <label class="form-label">
-            Password {{ isset($isEdit) ? '<span class="text-muted">(kosongkan jika tidak diubah)</span>' : '<span class="text-danger">*</span>' }}
+            Password {{!! isset($isEdit) ? '<span class="text-muted">(kosongkan jika tidak diubah)</span>' : '<span class="text-danger">*</span>' !!}}
         </label>
         <div class="input-group">
             <input type="password" name="password" id="pwdInput"
